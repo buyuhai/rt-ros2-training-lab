@@ -1,4 +1,4 @@
-"""Run a fixed 30 FPS / 50 ms benchmark and record both ROS topics."""
+"""Run a fixed 30 FPS benchmark with configurable simulated processing delay."""
 import argparse
 import csv
 import math
@@ -97,7 +97,8 @@ def summarize(directory, valid_age_ms):
         "published": len(source), "processed": len(source & processed),
         "skipped": len(source - processed), "received": len(preview),
         "valid_age_ms": valid_age_ms, "valid_results": valid,
-        "over_valid_age": len(ages) - valid, "age_p95_ms": p95(ages),
+        "over_valid_age": len(ages) - valid, "age_avg_ms": round(sum(ages) / len(ages), 2),
+        "age_max_ms": round(max(ages), 2), "age_p95_ms": p95(ages),
         "app_wait_p95_ms": p95(waits) if waits else "",
         "raw_recorded": len(source & saved), "raw_missing": len(missing),
     }
@@ -117,11 +118,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--policy", choices=("fifo", "latest"), default="fifo")
+    parser.add_argument("--policy", choices=("inline", "fifo", "latest"), default="inline")
+    parser.add_argument("--delay-ms", type=int, default=50)
     parser.add_argument("--valid-age-ms", type=float, default=100.0)
     args = parser.parse_args()
     if not math.isfinite(args.valid_age_ms) or args.valid_age_ms <= 0:
         parser.error("--valid-age-ms must be finite and positive")
+    if args.delay_ms < 0:
+        parser.error("--delay-ms must be non-negative")
     video, directory = args.video.resolve(strict=True), args.output.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     launch_log = directory / "launch.log"
@@ -129,7 +133,7 @@ def main():
     with run_logged([
         "ros2", "launch", "ball_vision", "ball_pipeline.launch.py",
         f"video:={video}", "paused:=true", "loop:=false", "fps:=30.0",
-        "simulated_delay_ms:=50", f"trace_dir:={directory}",
+        f"simulated_delay_ms:={args.delay_ms}", f"trace_dir:={directory}",
         "subscription_depth:=1", f"pending_policy:={args.policy}",
         f"valid_age_ms:={args.valid_age_ms}",
     ], launch_log) as launch:
@@ -145,7 +149,13 @@ def main():
             unpause()
             wait_for("END_OF_INPUT", launch_log, launch)
             time.sleep(1.2)
-    result = {"video": video.name, "policy": args.policy, **summarize(directory, args.valid_age_ms)}
+    result = {
+        "video": video.name,
+        "policy": args.policy,
+        "delay_ms": args.delay_ms,
+        "pending_depth": {"inline": 0, "fifo": 10, "latest": 1}[args.policy],
+        **summarize(directory, args.valid_age_ms),
+    }
     with (directory / "summary.csv").open("w", newline="") as summary:
         writer = csv.DictWriter(summary, fieldnames=list(result))
         writer.writeheader()

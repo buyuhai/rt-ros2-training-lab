@@ -1,4 +1,5 @@
 from queue import Empty, Full, Queue
+from signal import SIG_IGN, SIGINT, signal
 from threading import Event, Thread
 from time import perf_counter, sleep
 
@@ -8,33 +9,39 @@ from cv_bridge import CvBridge
 from rcl_interfaces.msg import SetParametersResult
 from rclpy.node import Node
 from sensor_msgs.msg import Image
-from vision_msgs.msg import Detection2D, Detection2DArray
+from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
 
 from .detection import detect_ball
+from .parameters import DETECTOR_DEFAULTS, ParameterError, validate_detector
 from .trace import Trace, image_qos, stamp_ns
 
 
 class Detector(Node):
     def __init__(self):
         super().__init__("detector")
-        depth = self.declare_parameter("subscription_depth", 10).value
+        depth = self.declare_parameter("subscription_depth", 1).value
         self.policy = self.declare_parameter("pending_policy", "inline").value
-        self.delay = self.declare_parameter("simulated_delay_ms", 0).value / 1000
+        delay_ms = self.declare_parameter("simulated_delay_ms", 0).value
+        if type(delay_ms) is not int or delay_ms < 0:
+            raise ValueError(
+                f"simulated_delay_ms must be a non-negative integer, got {delay_ms!r}"
+            )
+        self.delay = delay_ms / 1000.0
         trace_dir = self.declare_parameter("trace_dir", "").value
-        self.declare_parameters("", [
-            ("hsv_low", [0, 65, 45]),
-            ("hsv_high", [16, 255, 255]),
-            ("minimum_fill", 0.58),
-            ("minimum_radius", 7.0),
-            ("maximum_radius_fraction", 0.13),
-        ])
-        defaults = {p.name: p.value for p in self.get_parameters([
-            "hsv_low", "hsv_high", "minimum_fill", "minimum_radius", "maximum_radius_fraction",
-        ])}
-        if self.policy not in ("inline", "fifo") or depth < 1:
-            raise ValueError("Expected a positive subscription depth and inline or fifo.")
-        self.get_logger().info(f"Effective minimum_fill={defaults['minimum_fill']}")
-        self.thresholds = defaults
+        self.declare_parameters("", list(DETECTOR_DEFAULTS.items()))
+        if self.policy not in ("inline", "fifo", "latest") or depth < 1:
+            raise ValueError(
+                "Expected a positive subscription depth and inline, fifo, or latest."
+            )
+        try:
+            self.thresholds = validate_detector({
+                name: self.get_parameter(name).value for name in DETECTOR_DEFAULTS
+            })
+        except ParameterError as error:
+            raise ValueError(f"Invalid detector configuration: {error}") from error
+        self.get_logger().info(
+            f"Effective detector parameters: {self.describe_thresholds()}"
+        )
         self.add_on_set_parameters_callback(self.validate)
         self.add_post_set_parameters_callback(self.load_thresholds)
         self.bridge = CvBridge()
@@ -43,27 +50,42 @@ class Detector(Node):
         self.debug = self.create_publisher(Image, "/ball/debug_image", image_qos(1))
         self.stop = Event()
         self.worker = None
-        if self.policy != "inline":
-            self.pending = Queue(maxsize=10)
+        self.pending_depth = {"inline": 0, "fifo": 10, "latest": 1}[self.policy]
+        if self.pending_depth:
+            self.pending = Queue(maxsize=self.pending_depth)
             self.worker = Thread(target=self.drain, name="detection-worker", daemon=True)
             self.worker.start()
         self.create_subscription(Image, "/camera/image_raw", self.receive, image_qos(depth))
-        self.get_logger().info(f"subscription_depth={depth} pending_policy={self.policy}")
+        self.get_logger().info(
+            f"subscription_depth={depth} pending_policy={self.policy} "
+            f"pending_depth={self.pending_depth} simulated_delay_ms={delay_ms}"
+        )
+
+    def describe_thresholds(self):
+        return ", ".join(f"{name}={value}" for name, value in self.thresholds.items())
 
     def validate(self, parameters):
-        proposed = self.thresholds | {p.name: p.value for p in parameters if p.name in self.thresholds}
-        low, high = proposed["hsv_low"], proposed["hsv_high"]
-        if len(low) != 3 or len(high) != 3:
-            return SetParametersResult(successful=False, reason="HSV limits each need 3 values")
-        if any(not 0 <= lo <= hi <= limit for lo, hi, limit in zip(low, high, (179, 255, 255))):
-            return SetParametersResult(successful=False, reason="Invalid HSV bounds")
-        if not (0 <= proposed["minimum_fill"] <= 1 and proposed["minimum_radius"] > 0
-                and 0 < proposed["maximum_radius_fraction"] <= 1):
-            return SetParametersResult(successful=False, reason="Invalid circle thresholds")
+        proposed = self.thresholds | {
+            p.name: p.value for p in parameters if p.name in DETECTOR_DEFAULTS
+        }
+        try:
+            validate_detector(proposed)
+        except ParameterError as error:
+            self.get_logger().error(f"Rejected parameter update: {error}")
+            return SetParametersResult(successful=False, reason=str(error))
         return SetParametersResult(successful=True)
 
     def load_thresholds(self, parameters):
-        self.thresholds = self.thresholds | {p.name: p.value for p in parameters if p.name in self.thresholds}
+        updated = {p.name: p.value for p in parameters if p.name in DETECTOR_DEFAULTS}
+        if not updated:
+            return
+        try:
+            self.thresholds = validate_detector(self.thresholds | updated)
+        except ParameterError:
+            return
+        self.get_logger().info(
+            f"Effective detector parameters: {self.describe_thresholds()}"
+        )
 
     def receive(self, msg):
         queued_ns = self.get_clock().now().nanoseconds
@@ -73,6 +95,8 @@ class Detector(Node):
         try:
             self.pending.put_nowait((msg, queued_ns))
         except Full:
+            if self.policy == "fifo":
+                return
             try:
                 self.pending.get_nowait()
             except Empty:
@@ -101,6 +125,11 @@ class Detector(Node):
             det.bbox.center.position.y = float(ball.y)
             det.bbox.size_x = float(2 * ball.radius)
             det.bbox.size_y = float(2 * ball.radius)
+            hypothesis = ObjectHypothesisWithPose()
+            hypothesis.hypothesis.class_id = "basketball"
+            # Threshold detector: an accepted region is reported as a binary 1.0.
+            hypothesis.hypothesis.score = 1.0
+            det.results.append(hypothesis)
             output.detections.append(det)
         if self.debug.get_subscription_count():
             marked = frame.copy()
@@ -130,6 +159,7 @@ def main():
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
     finally:
+        signal(SIGINT, SIG_IGN)
         node.close()
         node.destroy_node()
         rclpy.try_shutdown()

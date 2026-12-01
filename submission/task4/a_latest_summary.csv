@@ -1,0 +1,2 @@
+video,policy,delay_ms,pending_depth,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_avg_ms,age_max_ms,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
+clip_a.mp4,latest,50,1,116,78,38,78,100.0,78,0,69.54,99.03,83.88,32.03,116,0

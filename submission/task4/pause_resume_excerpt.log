@@ -1,0 +1,6 @@
+[video_source-1] [INFO] [1796129352.792082759] [video_source]: PAUSED
+[preview-3] [INFO] [1796129352.861355660] [preview]: STATE STALE
+[preview-3] [INFO] [1796129353.336296779] [preview]: STATE STREAM_LOST
+[video_source-1] [INFO] [1796129354.792113600] [video_source]: RESUMED
+[preview-3] [INFO] [1796129354.843927597] [preview]: STATE NO_DETECTION
+[preview-3] [INFO] [1796129355.611377564] [preview]: STATS received=180 valid=180 detected=12 age_avg_ms=67.19 age_max_ms=84.27 window_received=16 window_valid=16 window_age_avg_ms=61.20 window_age_max_ms=70.73

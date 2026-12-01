@@ -1,0 +1,39 @@
+# Task 1 log and message excerpt
+
+## Detector / preview excerpt (bag replay mode)
+[preview-2] [INFO] [1796126938.728265630] [preview]: Preview mode=replay valid_age_ms=100 stream_timeout_s=0.5
+[detector-1] [INFO] [1796126938.884359489] [detector]: subscription_depth=1 pending_policy=inline simulated_delay_ms=0
+[preview-2] [INFO] [1796126950.770076340] [preview]: STATS received=116 valid=116 detected=15 replay_delay_ms=0.00
+
+## Key detection messages (reference vs recomputed)
+frame=80 stamp_ns=1700000002666666666
+  reference: header.stamp.sec=1700000002 header.stamp.nanosec=666666666 frame_id='camera_optical_frame' detections=1
+    bbox center=(108,82) size=(60,60)
+  replay: header.stamp.sec=1700000002 header.stamp.nanosec=666666666 frame_id='camera_optical_frame' detections=1
+    bbox center=(108,82) size=(60,60)
+
+frame=94 stamp_ns=1700000003133333333
+  reference: header.stamp.sec=1700000003 header.stamp.nanosec=133333333 frame_id='camera_optical_frame' detections=0
+  replay: header.stamp.sec=1700000003 header.stamp.nanosec=133333333 frame_id='camera_optical_frame' detections=0
+
+frame=104 stamp_ns=1700000003466666666
+  reference: header.stamp.sec=1700000003 header.stamp.nanosec=466666666 frame_id='camera_optical_frame' detections=1
+    bbox center=(47,111) size=(70,70)
+  replay: header.stamp.sec=1700000003 header.stamp.nanosec=466666666 frame_id='camera_optical_frame' detections=1
+    bbox center=(47,111) size=(70,70)
+
+## Comparison
+Original bag: assets/reference_bag
+  messages=232 duration=3.833s
+  /ball/detection: 116 messages (vision_msgs/msg/Detection2DArray)
+  /camera/image_raw: 116 messages (sensor_msgs/msg/Image)
+Recomputed bag: runs/task01_replay/replay_detections
+  messages=116 duration=3.830s
+  /ball/detection: 116 messages (vision_msgs/msg/Detection2DArray)
+Source frames: 116
+Source frames without corresponding result: 0
+Paired detection stamps: 116
+Total unpaired frame stamps: 0
+Empty/non-empty mismatches: 0
+Paired stamps with different detection counts: 0
+Maximum paired box coordinate difference: 0.000000 px

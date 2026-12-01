@@ -1,0 +1,4 @@
+frame,stamp_ns,image,reference_detections,reference_boxes,replay_detections,replay_boxes
+80,1700000002666666666,submission/task1/frames/frame_080.png,1,"center=(108,82) size=(60,60)",1,"center=(108,82) size=(60,60)"
+94,1700000003133333333,submission/task1/frames/frame_094.png,0,[],0,[]
+104,1700000003466666666,submission/task1/frames/frame_104.png,1,"center=(47,111) size=(70,70)",1,"center=(47,111) size=(70,70)"

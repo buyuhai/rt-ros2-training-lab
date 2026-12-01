@@ -1,0 +1,14 @@
+Original bag: assets/reference_bag
+  messages=232 duration=3.833s
+  /ball/detection: 116 messages (vision_msgs/msg/Detection2DArray)
+  /camera/image_raw: 116 messages (sensor_msgs/msg/Image)
+Recomputed bag: runs/task01_replay/replay_detections
+  messages=116 duration=3.830s
+  /ball/detection: 116 messages (vision_msgs/msg/Detection2DArray)
+Source frames: 116
+Source frames without corresponding result: 0
+Paired detection stamps: 116
+Total unpaired frame stamps: 0
+Empty/non-empty mismatches: 0
+Paired stamps with different detection counts: 0
+Maximum paired box coordinate difference: 0.000000 px
