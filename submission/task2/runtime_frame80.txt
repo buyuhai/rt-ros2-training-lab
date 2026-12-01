@@ -1,0 +1,4 @@
+ros2 param get /detector minimum_fill -> Double value is: 0.58
+before set: logged_frame=544 content_frame=80 stamp_ns=1796127820427207032 preview_detections=1
+after set 1.0: logged_frame=660 content_frame=80 stamp_ns=1796127825860555586 preview_detections=0
+after restore 0.58: logged_frame=776 content_frame=80 stamp_ns=1796127829727211598 preview_detections=1

@@ -1,0 +1,4 @@
+phase,logged_frame,content_frame,stamp_ns,preview_detections
+before (minimum_fill=0.58),544,80,1796127820427207032,1
+after (minimum_fill=1.0),660,80,1796127825860555586,0
+restored (minimum_fill=0.58),776,80,1796127829727211598,1

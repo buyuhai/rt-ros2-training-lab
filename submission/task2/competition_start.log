@@ -1,0 +1,21 @@
+[INFO] [launch]: All log files can be found below /home/taozhengzhe/.ros/log/2026-12-01-20-23-04-195089-DESKTOP-0F0S9LG-126873
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [video_source-1]: process started with pid [126876]
+[INFO] [detector-2]: process started with pid [126877]
+[INFO] [preview-3]: process started with pid [126878]
+[preview-3] [INFO] [1796127784.470803761] [preview]: Preview mode=live valid_age_ms=100 stream_timeout_s=0.5
+[detector-2] [INFO] [1796127784.804609549] [detector]: Effective detector parameters: hsv_low=[0, 65, 45], hsv_high=[16, 255, 255], minimum_fill=0.58, minimum_radius=7.0, maximum_radius_fraction=0.13
+[video_source-1] [INFO] [1796127784.816905476] [video_source]: Source started at 30 fps from /home/taozhengzhe/rt_vision/homework4/rt-ros2-training-lab/assets/clip_a.mp4; loop=True publish_images=True
+[video_source-1] [INFO] [1796127784.844559966] [video_source]: PAUSED
+[detector-2] [INFO] [1796127784.848597042] [detector]: subscription_depth=1 pending_policy=inline simulated_delay_ms=0
+[preview-3] [INFO] [1796127785.517981988] [preview]: STATS received=0 valid=0 detected=0 age_avg_ms=N/A age_max_ms=N/A window_received=0 window_valid=0 window_age_avg_ms=N/A window_age_max_ms=N/A
+[preview-3] [INFO] [1796127786.517869221] [preview]: STATS received=0 valid=0 detected=0 age_avg_ms=N/A age_max_ms=N/A window_received=0 window_valid=0 window_age_avg_ms=N/A window_age_max_ms=N/A
+[preview-3] [INFO] [1796127787.517871155] [preview]: STATS received=0 valid=0 detected=0 age_avg_ms=N/A age_max_ms=N/A window_received=0 window_valid=0 window_age_avg_ms=N/A window_age_max_ms=N/A
+[preview-3] [INFO] [1796127788.518015878] [preview]: STATS received=0 valid=0 detected=0 age_avg_ms=N/A age_max_ms=N/A window_received=0 window_valid=0 window_age_avg_ms=N/A window_age_max_ms=N/A
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [preview-3]: sending signal 'SIGINT' to process[preview-3]
+[INFO] [detector-2]: sending signal 'SIGINT' to process[detector-2]
+[INFO] [video_source-1]: sending signal 'SIGINT' to process[video_source-1]
+[INFO] [preview-3]: process has finished cleanly [pid 126878]
+[INFO] [video_source-1]: process has finished cleanly [pid 126876]
+[INFO] [detector-2]: process has finished cleanly [pid 126877]

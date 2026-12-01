@@ -1,0 +1,5 @@
+[preview-3] [INFO] [1796127802.130746384] [preview]: Preview mode=live valid_age_ms=100 stream_timeout_s=0.5
+[detector-2] [INFO] [1796127802.257532944] [detector]: Effective detector parameters: hsv_low=[0, 65, 45], hsv_high=[16, 255, 255], minimum_fill=0.58, minimum_radius=7.0, maximum_radius_fraction=0.13
+[video_source-1] [INFO] [1796127802.266057792] [video_source]: Source started at 30 fps from /home/taozhengzhe/rt_vision/homework4/rt-ros2-training-lab/assets/clip_a.mp4; loop=True publish_images=True
+[detector-2] [INFO] [1796127822.882101869] [detector]: Effective detector parameters: hsv_low=[0, 65, 45], hsv_high=[16, 255, 255], minimum_fill=1.0, minimum_radius=7.0, maximum_radius_fraction=0.13
+[detector-2] [INFO] [1796127828.370416983] [detector]: Effective detector parameters: hsv_low=[0, 65, 45], hsv_high=[16, 255, 255], minimum_fill=0.58, minimum_radius=7.0, maximum_radius_fraction=0.13

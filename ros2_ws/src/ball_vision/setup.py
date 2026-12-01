@@ -8,7 +8,7 @@ setup(
         ("share/ament_index/resource_index/packages", ["resource/ball_vision"]),
         ("share/ball_vision", ["package.xml"]),
         ("share/ball_vision/launch", ["launch/ball_pipeline.launch.py"]),
-        ("share/ball_vision/config", ["config/debug.yaml"]),
+        ("share/ball_vision/config", ["config/debug.yaml", "config/competition.yaml"]),
     ],
     install_requires=["setuptools"],
     entry_points={
