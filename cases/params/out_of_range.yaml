@@ -1,0 +1,3 @@
+detector:
+  ros__parameters:
+    minimum_fill: 1.01

@@ -9,6 +9,8 @@ Example:
 """
 
 import argparse
+import math
+import subprocess
 import time
 from pathlib import Path
 
@@ -21,6 +23,29 @@ from compare_replay import (
 )
 
 
+def resume_player(play_log, play, timeout=15.0):
+    """Resume a player started with --start-paused after discovery settles."""
+    command = [
+        "ros2", "service", "call", "/rosbag2_player/resume",
+        "rosbag2_interfaces/srv/Resume", "{}",
+    ]
+    deadline = time.monotonic() + timeout
+    last = "service not called yet"
+    while time.monotonic() < deadline:
+        try:
+            answer = subprocess.run(command, text=True, capture_output=True, timeout=10)
+        except subprocess.TimeoutExpired:
+            last = "service call timed out"
+        else:
+            last = (answer.stdout + answer.stderr).strip()
+            if answer.returncode == 0 and "response" in answer.stdout.lower():
+                return
+        if play.poll() is not None:
+            break
+        time.sleep(0.5)
+    raise RuntimeError(f"Could not resume playback; inspect {play_log}. Last: {last}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("original", type=Path, help="session bag with images and results")
@@ -29,12 +54,18 @@ def main():
     parser.add_argument("--rate", type=float, default=1.0, help="bag playback rate")
     parser.add_argument("--timeout", type=float, default=120.0, help="playback timeout in seconds")
     parser.add_argument(
+        "--startup-delay", type=float, default=3.0,
+        help="hold the paused player open this long for discovery before the first frame",
+    )
+    parser.add_argument(
         "--settle-seconds", type=float, default=1.5,
         help="wait after playback for the detector to finish queued images",
     )
     args = parser.parse_args()
     if args.rate <= 0:
         parser.error("--rate must be positive")
+    if not math.isfinite(args.startup_delay) or args.startup_delay < 0:
+        parser.error("--startup-delay must be finite and non-negative")
     original = args.original.resolve(strict=True)
     output = args.output.resolve()
     try:
@@ -63,6 +94,7 @@ def main():
     play_command = [
         "ros2", "bag", "play", str(original),
         "--topics", "/camera/image_raw", "--rate", str(args.rate),
+        "--start-paused",
     ]
 
     launch_log = output / "launch.log"
@@ -73,9 +105,11 @@ def main():
         wait_for("subscription_depth=", launch_log, launch, timeout=30)
         with run_logged(record_command, record_log) as record:
             wait_for(f"Subscribed to topic '{RESULT_TOPIC}'", record_log, record, timeout=30)
-            # Let both publishers and subscribers finish discovery before playback.
-            time.sleep(0.5)
             with run_logged(play_command, play_log) as play:
+                # Start paused so the first source frame cannot outrun DDS discovery.
+                wait_for("Playback until timestamp", play_log, play, timeout=15)
+                time.sleep(args.startup_delay)
+                resume_player(play_log, play)
                 play.wait(timeout=args.timeout)
                 if play.returncode != 0:
                     raise RuntimeError(f"Bag playback failed; inspect {play_log}")

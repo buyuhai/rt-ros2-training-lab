@@ -5,7 +5,6 @@
   <description>ROS 2 classroom example built around the existing basketball detector.</description>
   <maintainer email="noreply@users.noreply.github.com">RT Vision</maintainer>
   <license>LicenseRef-Repository</license>
-  <buildtool_depend>ament_python</buildtool_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>rcl_interfaces</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>

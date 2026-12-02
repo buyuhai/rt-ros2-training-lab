@@ -95,6 +95,18 @@ ros2 bag play assets/reference_bag --topics /camera/image_raw
 
 完整报告见 [replay-report.txt](replay-report.txt)。
 
+## 链路就绪后的复跑
+
+`replay_check.py` 现在先用 `--start-paused` 启动播放器，等 `detector`、`preview` 和录制订阅就绪，再等待 3 秒（`--startup-delay`，默认 3）后调用 `/rosbag2_player/resume` 放出首帧。这样首帧不会在 DDS 发现完成前被丢弃。
+
+```bash
+rm -rf runs/task01_replay_ready
+python3 ros2_ws/scripts/replay_check.py assets/reference_bag runs/task01_replay_ready \
+  --config cases/params/explicit_default.yaml
+```
+
+本次复跑输出 `runs/task01_replay_ready/`：源端 116 帧、重新计算 116 条检测消息、配对 116、未配对 0、状态不一致 0、框坐标最大差值 0.000000 px。`play.log` 记录播放器先暂停、约 3 秒后 `Resuming play.`；`launch.log` 的预览统计最终为 `received=116 valid=116`。启动与统计节选见 [log-excerpt.txt](log-excerpt.txt)。
+
 ## 复跑方式
 
 ```bash

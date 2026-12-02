@@ -37,3 +37,18 @@ Total unpaired frame stamps: 0
 Empty/non-empty mismatches: 0
 Paired stamps with different detection counts: 0
 Maximum paired box coordinate difference: 0.000000 px
+
+## Replay startup (paused until discovery settles)
+[rosbag2_player]: Set rate to 1
+[rosbag2_player]: Adding keyboard callbacks.
+[rosbag2_player]: Playback until timestamp: -1
+[rosbag2_player]: Resuming play.
+# The player starts paused; replay_check.py waits 3 s (--startup-delay) then calls
+# /rosbag2_player/resume. First preview window after resume already has data.
+
+## Readiness rerun (runs/task01_replay_ready)
+[preview]: STATS received=116 valid=116 detected=9 replay_delay_ms=0.00
+Source frames: 116
+Paired detection stamps: 116
+Total unpaired frame stamps: 0
+Maximum paired box coordinate difference: 0.000000 px

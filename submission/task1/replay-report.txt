@@ -1,9 +1,9 @@
-Original bag: assets/reference_bag
+Original bag: /home/taozhengzhe/rt_vision/homework4/rt-ros2-training-lab/assets/reference_bag
   messages=232 duration=3.833s
   /ball/detection: 116 messages (vision_msgs/msg/Detection2DArray)
   /camera/image_raw: 116 messages (sensor_msgs/msg/Image)
-Recomputed bag: runs/task01_replay/replay_detections
-  messages=116 duration=3.830s
+Recomputed bag: /home/taozhengzhe/rt_vision/homework4/rt-ros2-training-lab/runs/task01_replay_ready/replay_detections
+  messages=116 duration=3.831s
   /ball/detection: 116 messages (vision_msgs/msg/Detection2DArray)
 Source frames: 116
 Source frames without corresponding result: 0

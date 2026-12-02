@@ -69,7 +69,7 @@ python3 ros2_ws/scripts/replay_check.py assets/reference_bag runs/task01_replay 
   --config cases/params/explicit_default.yaml
 ```
 
-脚本报告原录包消息数和时长，以及配对成功帧数、未配对帧数、未检出状态不一致数和配对框坐标最大差值。每次执行使用新的输出目录；已有的原结果和重新计算结果始终分属两个 MCAP 包。也可以对已有两个包单独运行 `python3 ros2_ws/scripts/compare_replay.py <original> <recomputed>`。
+脚本报告原录包消息数和时长，以及配对成功帧数、未配对帧数、未检出状态不一致数和配对框坐标最大差值。每次执行使用新的输出目录；已有的原结果和重新计算结果始终分属两个 MCAP 包。脚本先用暂停状态启动播放器，等检测、预览和录制订阅就绪，再等待 3 秒（`--startup-delay`，默认 3）后恢复播放，因此首帧不会在 DDS 发现完成前丢失。也可以对已有两个包单独运行 `python3 ros2_ws/scripts/compare_replay.py <original> <recomputed>`。
 
 接口约定为 `/camera/image_raw` 的 `sensor_msgs/msg/Image` 和 `/ball/detection` 的 `vision_msgs/msg/Detection2DArray`，供图和检测结果使用同一份源图时间戳与坐标系名。回放的历史时间戳仍用于配对，回放模式可通过预览节点的 `use_live_age` 参数关闭实时年龄判定。
 
@@ -81,7 +81,9 @@ python3 ros2_ws/scripts/replay_check.py assets/reference_bag runs/task01_replay 
 
 ## 任务二　参数配置错误的检测与诊断
 
-比赛配置为 `ros2_ws/src/ball_vision/config/competition.yaml`，显式写入 `minimum_fill: 0.58`。调试配置为 `ros2_ws/src/ball_vision/config/debug.yaml`，有意不写 `minimum_fill`，因此使用检测节点代码默认值 `0.58`。需要固定阈值复现比赛结果时必须显式配置；仅调试、准备运行时改参时可以使用默认值。
+比赛配置为 `ros2_ws/src/ball_vision/config/competition.yaml`，显式写入 `minimum_fill: 0.58`；显式填写比赛配置是当前的使用约定。调试配置为 `ros2_ws/src/ball_vision/config/debug.yaml`，有意不写 `minimum_fill`，因此使用检测节点代码默认值 `0.58`。启动器只校验已经提供的字段，单个字段缺失时会回退到代码默认值，不会因缺项报错。需要固定阈值复现比赛结果时应显式配置；仅调试、准备运行时改参时可以使用默认值。
+
+`minimum_fill` 的合法范围是 `[0, 1]`：`1.0` 是合法上界，运行时设为 `1.0` 会让第 80 帧检测结果为空；`1.01` 才是越界值，启动时会报 `minimum_fill must be within [0, 1], got 1.01`。
 
 比赛模式的合法启动：
 
@@ -90,16 +92,18 @@ ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" 
   config:="$PWD/ros2_ws/src/ball_vision/config/competition.yaml"
 ```
 
-用仓库提供的两份错误样例测试启动校验：
+用仓库提供的错误样例测试启动校验：
 
 ```bash
 ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" \
   config:="$PWD/cases/params/wrong_node.yaml"
 ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" \
   config:="$PWD/cases/params/wrong_type.yaml"
+ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" \
+  config:="$PWD/cases/params/out_of_range.yaml"
 ```
 
-节点名错配会报出配置未指向 `detector`，阈值写成整数会报出期望浮点数；两者都会在检测节点启动前中止链路。完整错误输出和合法启动记录见 [任务二证据](submission/task2/report.md)。
+节点名错配会报出配置未指向 `detector`，阈值写成整数会报出期望浮点数，`1.01` 越界会报出合法范围 `[0, 1]`；三者都会在检测节点启动前中止链路。完整错误输出和合法启动记录见 [任务二证据](submission/task2/report.md)。
 
 调试模式核对默认值并运行片段 A：
 
@@ -180,5 +184,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest \
 ## 素材与提交
 
 [素材说明与来源](assets/README.md)列出两段输入、验收帧和录包构成。不要提交 `build/`、`install/`、`log/` 或运行时生成的录包。可用 [测量记录表](submission/task4/metrics.csv)填写 A 的两组和 B 的复验。修改个人 README，列出你提交的四题入口和复跑参数。
+
+工作分支直达链接：<https://github.com/buyuhai/rt-ros2-training-lab/tree/feat/homework4-submissions>
 
 节点框架源于 RT 视觉组 [篮球检测 ROS 2 示范](https://github.com/Ecrypted-Data/rt-basketball-output-lab/tree/bf48abf5de2e0d5f32d2bb0fd86c30b7080580d9/ros2_ws)。本仓库使用另两段录像和相应的起始配置。
