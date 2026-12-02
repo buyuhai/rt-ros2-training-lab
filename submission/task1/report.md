@@ -82,7 +82,7 @@ ros2 bag play assets/reference_bag --topics /camera/image_raw
 
 回放后单独录制的检测包：
 
-- 116 条消息，时长 3.830 s
+- 116 条消息，时长 3.831 s
 - 只有 `/ball/detection`，不包含原图或原检测消息
 
 按 `header.stamp` 配对结果：
